@@ -1,0 +1,14 @@
+build/
+assets/
+research/
+screenshots/
+*.apk
+*.aab
+*.keystore
+*.jks
+*.pem
+*.key
+*.log
+.env*
+local.properties
+.DS_Store
