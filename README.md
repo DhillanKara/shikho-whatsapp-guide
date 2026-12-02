@@ -45,6 +45,6 @@ The default tool paths target Homebrew on macOS; set the environment variables a
 
 ## Limitations
 
-Android 8 or newer is the installation minimum. Screenshot-based detection requires Android 14 or newer. The guide depends on WhatsApp view IDs and layout, so WhatsApp updates, unusual screen sizes or different interface languages may need adjustments. Accessibility access is powerful: review the source before enabling it.
+Android 14 or newer is required for the guide’s main detection features. The guide depends on WhatsApp view IDs and layout, so WhatsApp updates, unusual screen sizes or different interface languages may need adjustments. Accessibility access is powerful: review the source before enabling it.
 
 This is an independent prototype, not affiliated with WhatsApp or Meta.
