@@ -1,4 +1,4 @@
-# શીખો · Shikho
+# WhatsApp Shikho — Voice Message Guide
 
 An experimental Android visual guide for using WhatsApp voice messages. Gujarati-script prompts, arrows and outlines appear over the real app. The wording is tailored for Kutchi speakers.
 
