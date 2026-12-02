@@ -13,6 +13,30 @@ An experimental Android visual guide for using WhatsApp voice messages. Gujarati
 
 Guidance is touch-through: the app does not tap, send, delete or record on your behalf. Waveform and played-state detection are visual heuristics and can be wrong.
 
+## Guide messages
+
+The live guide uses **Kutchi-Gujarati-script prompts**. The phonetic readings below are approximate; the English column explains the intended instruction.
+
+| On-screen message | Phonetic reading | Meaning and when it appears |
+| --- | --- | --- |
+| વોઇસ મેસેજ કરો છો તો ઝાલો | Voice message karo cho to jalo | “To make a voice message, hold.” The bottom prompt points to the microphone: keep holding it while speaking, then release when finished. It also stays visible during playback and alongside a red recording warning. |
+| બોલો | Bolo | “Speak.” Appears in a large rounded yellow alert while recording, reminding the person to start talking straight away. |
+| ધોળો મેસેજ બીજાનો છે | Dholo message bijano che | “The white message is the other person’s.” Identifies received voice messages in light mode. |
+| કાળો મેસેજ બીજાનો છે | Kalo message bijano che | “The black message is the other person’s.” The equivalent received-message caption in dark mode. |
+| હાંભળો તો ટ્રાયેંગલ દબાવો | Hambharo to triangle dabav | “To listen, press the triangle.” Appears underneath the received-message caption. A circle and arrow identify the Play triangle. It can also guide replaying a message or resuming one paused midway. |
+| લીલો મેસેજ તમારો છે | Lilo message tamaro che | “The green message is yours.” Identifies the outgoing message group; it is information, not an instruction to tap those messages. |
+| મેસેજ હરખું નથી થયું<br>ફરી કરો | Message harkhu nathi thayu. Fari karo. | “The message hasn’t come out properly. Try again.” A red warning above the latest outgoing voice note when its waveform looks almost flat. The note is outlined red and a red arrow points to the microphone. This is a visual estimate, not proof that the recording is silent. |
+| બિન દબાવો | Bin dabav | “Press the bin.” Points to the actual bin button when a recording has become a locked or paused draft. The person deletes it themselves, then tries recording again. |
+| આ દબાવો ↓ | Aa dabav | “Press this.” Points to a received voice message’s download control. |
+
+### Fallback and preview messages
+
+- **માઇક શોધો** — *Mic shodho*: “Find the microphone.” A fallback when the guide cannot locate a microphone target.
+- **મોકલો** — *Moklo*: “Send.” A fallback for a recording draft where no bin control is available; the app does not send it automatically.
+- **અવાજ વધારો ＋** — *Avaj vadharo*: “Turn the volume up.” Included in the preview gallery; automatic muted-volume prompting is not currently active in the live guide.
+
+These explanations are for someone setting up the app. The live overlay shows the short script prompts, without English translations or phonetic text.
+
 ## Privacy
 
 There are no personal chat screenshots, voice recordings, contact lists or research files in this repository or bundled app. The icon is the only raster image asset.
