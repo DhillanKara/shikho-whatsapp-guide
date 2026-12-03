@@ -49,7 +49,7 @@ This repository excludes APKs, signing keys, local build output, development scr
 
 ## Use
 
-Install an APK built from the source and enable the Shikho Accessibility service in Android settings. Opening Shikho starts the guide and opens the WhatsApp chat list. Returning through Recents shows its controls and preview gallery. Swiping Shikho away from Recents ends the guide session.
+Install an APK built from the source and enable the Shikho Accessibility service in Android settings. On the phone the app is named **શીખો WhatsApp**: the Gujarati is readable for the person being helped, and typing "WhatsApp" in the app search finds it on an English keyboard. Opening Shikho starts the guide and opens the WhatsApp chat list. Returning through Recents shows its controls and preview gallery. Swiping Shikho away from Recents ends the guide session.
 
 Live prompts use Gujarati script. Some setup and gallery labels are English.
 
