@@ -10,7 +10,7 @@ class CoachCanvas extends View {
  /** Arrows are drawn 80% solid so a little of the chat shows through them. Caption cards stay fully solid. */
  private static final int ARROW_ALPHA=204;
  private static final int ARROW_OUTLINE=12,ARROW_LINE=8,ARROW_HEAD=14,ARROW_HALF=12,ARROW_HEAD_OUTLINE=4;
- private static final float GUIDE_TEXT_SIZE=22.5f;
+ static final float GUIDE_TEXT_SIZE=22.5f;
  private final Paint paint=new Paint(3);
  private final TextPaint words=new TextPaint(3);
  private final Path arrowPath=new Path();
@@ -31,6 +31,18 @@ class CoachCanvas extends View {
  int recordSeconds=0;
  private float dp(float n){return n*getResources().getDisplayMetrics().density;}
  CoachCanvas(Context c){super(c);setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);setWillNotDraw(false);}
+ private final java.util.ArrayList<Rect> unread=new java.util.ArrayList<>();
+ /** Chat-list rows with unread messages, outlined in red. */
+ void setUnread(java.util.List<Rect> rows){
+  unread.clear();if(rows==null){invalidate();return;}
+  // Neighbouring unread chats become one box, with one tag underneath.
+  java.util.ArrayList<Rect> sorted=new java.util.ArrayList<>(rows);java.util.Collections.sort(sorted,(x,y)->x.top-y.top);
+  for(Rect row:sorted){
+   Rect last=unread.isEmpty()?null:unread.get(unread.size()-1);
+   if(last!=null&&row.top-last.bottom<dp(12))last.union(row);else unread.add(new Rect(row));
+  }
+  invalidate();
+ }
  void update(Rect rect,String text,String state){target.set(rect);replyMic.setEmpty();actionTarget.setEmpty();captionDock.setEmpty();group.clear();label=text;mode=state;invalidate();}
  void setCaptionDock(Rect rect,boolean dark){captionDock.set(rect);darkSurface=dark;invalidate();}
  void setReplyMic(Rect rect){replyMic.set(rect);invalidate();}
@@ -154,8 +166,18 @@ class CoachCanvas extends View {
   c.restoreToCount(layer);
  }
  @Override protected void onDraw(Canvas c){
-  super.onDraw(c);if(label.isEmpty()||getWidth()==0)return;
+  super.onDraw(c);if(getWidth()==0)return;
   int[] origin=new int[2];getLocationOnScreen(origin);
+  for(Rect row:unread){
+   RectF r=local(row,origin);r.inset(dp(4),dp(3));outline(c,r,red,6);
+   // "New message" tag just below the red outline, on its right so the next chat's photo stays visible.
+   String tag="નવો મેસેજ";words.setTypeface(Typeface.create("sans-serif",Typeface.BOLD));words.setTextSize(dp(28));words.setColor(ink);
+   float tw=words.measureText(tag),th=dp(46),tr=r.right-dp(4),top=r.bottom+dp(4);RectF t=new RectF(tr-tw-dp(20),top,tr,top+th);
+   paint.setStyle(Paint.Style.FILL);paint.setAlpha(255);paint.setColor(0xFFFFD740);c.drawRoundRect(t,th/2,th/2,paint);
+   paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(dp(2));paint.setColor(red);c.drawRoundRect(t,th/2,th/2,paint);paint.setStyle(Paint.Style.FILL);
+   android.graphics.Paint.FontMetrics fm=words.getFontMetrics();c.drawText(tag,t.left+dp(10),t.centerY()-(fm.ascent+fm.descent)/2,words);
+  }
+  if(label.isEmpty())return;
   RectF ring=local(target,origin);boolean recordingCard=mode.equals("record"),hasTarget=!target.isEmpty()&&!recordingCard;
   boolean silentOwn=mode.equals("silentOwn"),warning=silentOwn||mode.equals("retry"),listening=mode.equals("listening"),own=mode.equals("done"),receivedDone=mode.equals("receivedDone");
   int actionColor=mode.equals("retry")?red:green;

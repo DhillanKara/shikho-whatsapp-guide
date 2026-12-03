@@ -29,6 +29,13 @@ The live guide uses **Kutchi-Gujarati-script prompts**. The phonetic readings be
 | બિન દબાવો | Bin dabav | “Press the bin.” Points to the actual bin button when a recording has become a locked or paused draft. The person deletes it themselves, then tries recording again. |
 | આ દબાવો ↓ | Aa dabav | “Press this.” Points to a received voice message’s download control. |
 
+### Chat list
+
+| On-screen message | Phonetic reading | Meaning and when it appears |
+| --- | --- | --- |
+| કોને બોલુ છે? | Kone bolu che? | “Who do you want to talk to?” A full-width yellow strip over WhatsApp's New chat (+) button on the Chats list. It catches taps, so a new chat can't be started by accident. |
+| નવો મેસેજ | Navo message | “New message.” A tag under the red outline drawn around unread chats. Neighbouring unread chats share one outline and one tag. |
+
 ### Fallback and preview messages
 
 - **માઇક શોધો** — *Mic shodho*: “Find the microphone.” A fallback when the guide cannot locate a microphone target.

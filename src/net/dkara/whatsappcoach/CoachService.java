@@ -152,7 +152,8 @@ public class CoachService extends AccessibilityService {
   AccessibilityNodeInfo inputBounds=find(nodes,"text_entry_layout");if(inputBounds!=null)pane=bounds(inputBounds).left;
   AccessibilityNodeInfo mic=find(nodes,"voice_note_btn"),entry=find(nodes,"entry"),send=find(nodes,"send"),draftSend=find(nodes,"draft_send_v2");
   boolean inChat=find(nodes,"conversation_contact")!=null||entry!=null||mic!=null||draftSend!=null||find(nodes,"voice_note_draft_layout_v2")!=null;
-  if(!inChat){clearComposerDock();idleComposerSince=0;resetOnChatList();canvas.update(new Rect(),"","");canvas.setVisibility(View.GONE);if(toolbar!=null)toolbar.setVisibility(View.GONE);return;}
+  if(!inChat){clearComposerDock();idleComposerSince=0;resetOnChatList();canvas.update(new Rect(),"","");if(toolbar!=null)toolbar.setVisibility(View.GONE);showChatList(nodes);return;}
+  hideFabBlock();canvas.setUnread(null);
   if(toolbar!=null)toolbar.setVisibility(View.VISIBLE);
   AccessibilityNodeInfo title=find(nodes,"conversation_contact_name");if(title==null)title=find(nodes,"conversation_contact_name_text");
   String current=title==null?"":text(title);
@@ -314,7 +315,7 @@ public class CoachService extends AccessibilityService {
   }
   return group;
  }
- private void hideInstruction(){lastCue="";canvas.update(new Rect(),"","");canvas.setVisibility(View.GONE);if(toolbar!=null)toolbar.setVisibility(View.GONE);}
+ private void hideInstruction(){hideFabBlock();if(canvas!=null)canvas.setUnread(null);lastCue="";canvas.update(new Rect(),"","");canvas.setVisibility(View.GONE);if(toolbar!=null)toolbar.setVisibility(View.GONE);}
  private Rect latestVoiceBubble(ArrayList<AccessibilityNodeInfo> nodes,Rect row){
   for(AccessibilityNodeInfo n:nodes)if(n.isVisibleToUser()&&id(n).equals("control_btn")&&row.contains(bounds(n)))return messageBubbleBounds(n);
   return row;
@@ -382,6 +383,46 @@ public class CoachService extends AccessibilityService {
   for(char c:value.toCharArray()){int digit=Character.digit(c,10);if(digit>=0)clean.append(digit);else if(c==':')clean.append(':');}
   try{String[] parts=clean.toString().split(":");if(parts.length==2)return Integer.parseInt(parts[0])*60+Integer.parseInt(parts[1]);}catch(Exception ignored){}return -1;
  }
+ /** WhatsApp's chat list: outline unread chats in red, and cover the New chat (+) button so it isn't pressed by accident. */
+ private void showChatList(ArrayList<AccessibilityNodeInfo> nodes){
+  boolean chatList=find(nodes,"conversations_row_contact_name")!=null;
+  ArrayList<Rect> unread=new ArrayList<>();
+  if(chatList){
+   ArrayList<Rect> rows=new ArrayList<>(),badges=new ArrayList<>();
+   for(AccessibilityNodeInfo n:nodes){
+    if(!n.isVisibleToUser())continue;String key=id(n);
+    if(key.equals("contact_row_container"))rows.add(bounds(n));
+    CharSequence d=n.getContentDescription();
+    if(key.equals("conversations_row_message_count")||(d!=null&&d.toString().toLowerCase().contains("unread message")))badges.add(bounds(n));
+   }
+   for(Rect row:rows)for(Rect b:badges)if(row.contains(b.centerX(),b.centerY())){unread.add(row);break;}
+  }
+  canvas.setUnread(unread);canvas.setVisibility(unread.isEmpty()?View.GONE:View.VISIBLE);
+  AccessibilityNodeInfo fab=chatList?find(nodes,"fab"):null;
+  int paneLeft=Integer.MAX_VALUE;for(AccessibilityNodeInfo n:nodes)if(n.isVisibleToUser()&&id(n).equals("contact_row_container"))paneLeft=Math.min(paneLeft,bounds(n).left);
+  if(paneLeft==Integer.MAX_VALUE)paneLeft=0;
+  if(fab!=null&&valid(bounds(fab)))showFabBlock(bounds(fab),paneLeft);else hideFabBlock();
+ }
+ private TextView fabBlock;
+ /** Full-width yellow strip across the chat list at the New chat button's height. */
+ private void showFabBlock(Rect fab,int paneLeft){
+  int pad=dp(6),x=paneLeft+dp(8),width=Math.max(fab.width()+2*pad,fab.right+pad-x),height=fab.height()+2*pad,y=fab.top-pad;
+  if(fabBlock==null){
+   fabBlock=new TextView(this);fabBlock.setText("કોને બોલુ છે?");fabBlock.setTextColor(0xFF222A23);fabBlock.setTypeface(null,android.graphics.Typeface.BOLD);
+   fabBlock.setGravity(Gravity.CENTER);fabBlock.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP,28);fabBlock.setPadding(dp(8),0,dp(8),0);
+   GradientDrawable bg=new GradientDrawable();bg.setColor(0xFFFFD740);bg.setCornerRadius(dp(16));fabBlock.setBackground(bg);fabBlock.setElevation(dp(5));
+   // Touchable on purpose: it swallows taps so the New chat button underneath can't be pressed.
+   fabBlock.setOnClickListener(v->{});fabBlock.setContentDescription("કોને બોલુ છે?");
+   WindowManager.LayoutParams p=new WindowManager.LayoutParams(width,height,WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN|WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,PixelFormat.TRANSLUCENT);
+   p.gravity=Gravity.TOP|Gravity.LEFT;p.x=x;p.y=y;p.setTitle("New chat cover");
+   try{wm.addView(fabBlock,p);}catch(Exception e){fabBlock=null;}
+   return;
+  }
+  WindowManager.LayoutParams p=(WindowManager.LayoutParams)fabBlock.getLayoutParams();
+  if(p.x!=x||p.y!=y||p.width!=width||p.height!=height){p.x=x;p.y=y;p.width=width;p.height=height;try{wm.updateViewLayout(fabBlock,p);}catch(Exception ignored){}}
+  fabBlock.setVisibility(View.VISIBLE);
+ }
+ private void hideFabBlock(){if(fabBlock!=null){try{wm.removeView(fabBlock);}catch(Exception ignored){}fabBlock=null;}}
  private void resetOnChatList(){if(!conversation.isEmpty()||listened||recordingSeen){resetConversation();}}
  private String receivedCaption(){return (theme!=null&&theme.isDark()?"કાળો મેસેજ બીજાનો છે":"ધોળો મેસેજ બીજાનો છે")+"\nહાંભળો તો ટ્રાયેંગલ દબાવો";}
  private void showReply(){if(valid(lastMic))cue("reply",lastMic,"વોઇસ મેસેજ કરો છો તો ઝાલો");else cue("replyFind",new Rect(),"માઇક શોધો");}
@@ -401,10 +442,10 @@ public class CoachService extends AccessibilityService {
   toolbar=new LinearLayout(this);toolbar.setGravity(Gravity.CENTER_VERTICAL);toolbar.setPadding(dp(4),dp(2),dp(4),dp(2));GradientDrawable bg=new GradientDrawable();bg.setColor(Color.rgb(28,48,39));bg.setCornerRadius(dp(26));toolbar.setBackground(bg);toolbar.setElevation(dp(5));
   TextView grip=new TextView(this);grip.setText("⠿");grip.setTextSize(23);grip.setTextColor(Color.WHITE);grip.setGravity(Gravity.CENTER);toolbar.addView(grip,new LinearLayout.LayoutParams(dp(28),dp(44)));
   retryButton=toolbarButton("↶","ફરી બોલો · Try again",()->{retryRequested=true;inspect();});retryButton.setVisibility(View.GONE);
-  Button pause=toolbarButton(paused?"▶":"Ⅱ","થોભાવો",()->{paused=!paused;if(canvas!=null)canvas.setVisibility(paused?View.GONE:View.VISIBLE);for(int i=0;i<toolbar.getChildCount();i++)if(toolbar.getChildAt(i) instanceof Button&&"થોભાવો".contentEquals(toolbar.getChildAt(i).getContentDescription()))((Button)toolbar.getChildAt(i)).setText(paused?"▶":"Ⅱ");});
+  Button pause=toolbarButton(paused?"▶":"Ⅱ","થોભાવો",()->{paused=!paused;if(paused)hideFabBlock();if(canvas!=null)canvas.setVisibility(paused?View.GONE:View.VISIBLE);for(int i=0;i<toolbar.getChildCount();i++)if(toolbar.getChildAt(i) instanceof Button&&"થોભાવો".contentEquals(toolbar.getChildAt(i).getContentDescription()))((Button)toolbar.getChildAt(i)).setText(paused?"▶":"Ⅱ");});
   toolbarParams=new WindowManager.LayoutParams(-2,-2,WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL|WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,PixelFormat.TRANSLUCENT);toolbarParams.gravity=Gravity.TOP|Gravity.RIGHT;toolbarParams.x=dp(10);toolbarParams.y=dp(93);toolbarParams.setTitle("Guide controls");wm.addView(toolbar,toolbarParams);
   grip.setOnTouchListener(new View.OnTouchListener(){float x,y;int oldX,oldY;public boolean onTouch(View v,android.view.MotionEvent e){if(e.getAction()==0){x=e.getRawX();y=e.getRawY();oldX=toolbarParams.x;oldY=toolbarParams.y;return true;}if(e.getAction()==2){toolbarParams.x=Math.max(0,oldX-(int)(e.getRawX()-x));toolbarParams.y=Math.max(dp(30),Math.min(canvas.getHeight()-dp(65),oldY+(int)(e.getRawY()-y)));wm.updateViewLayout(toolbar,toolbarParams);return true;}return true;}});
  }
  private Button toolbarButton(String label,String description,Runnable action){Button b=new Button(this);b.setText(label);b.setTextSize(24);b.setTextColor(Color.WHITE);b.setBackgroundColor(Color.TRANSPARENT);b.setPadding(0,0,0,0);b.setMinimumWidth(0);b.setMinWidth(0);b.setContentDescription(description);toolbar.addView(b,new LinearLayout.LayoutParams(dp(44),dp(44)));b.setOnClickListener(v->action.run());return b;}
- private void hide(){clearComposerDock();if(canvas!=null){try{wm.removeView(canvas);}catch(Exception ignored){}canvas=null;}if(toolbar!=null){try{wm.removeView(toolbar);}catch(Exception ignored){}toolbar=null;retryButton=null;}}
+ private void hide(){hideFabBlock();clearComposerDock();if(canvas!=null){try{wm.removeView(canvas);}catch(Exception ignored){}canvas=null;}if(toolbar!=null){try{wm.removeView(toolbar);}catch(Exception ignored){}toolbar=null;retryButton=null;}}
 }
