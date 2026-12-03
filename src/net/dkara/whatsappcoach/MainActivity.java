@@ -65,7 +65,7 @@ public class MainActivity extends Activity {
  private boolean enabled(){String value=Settings.Secure.getString(getContentResolver(),Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);return value!=null&&value.contains(getPackageName()+"/");}
  private void updateStatus(){
   boolean ready=enabled();
-  start.setText(ready?"Start guide\nશરૂ કરો":"Set up guide\nચાલુ કરો");
+  start.setText(ready?"Start guide\nચાલુ કરો":"Set up guide\nચાલુ કરો");
   status.setText(!ready?"One-time setup needed":GuideSessionService.running?"Guide is on":"Help with voice messages");
  }
  private void startGuide(String mode){

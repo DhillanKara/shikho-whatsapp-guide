@@ -1,4 +1,7 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
  <path android:fillColor="#FFFFFF" android:pathData="M22,32 C32,28 44,29 52,35 L52,79 C43,73 32,73 22,77 Z"/>
  <path android:fillColor="#FFFFFF" android:pathData="M56,35 C64,29 76,28 86,32 L86,77 C76,73 65,73 56,79 Z"/>
+ <!-- A red microphone (same red as the guide arrows) on page 1. It stays within 29dp of the centre, inside the 33dp safe zone, so no icon shape clips them. -->
+ <path android:fillColor="#CF2831" android:pathData="M33.5,43.5 a3.5,3.5 0 0,1 7,0 L40.5,52 a3.5,3.5 0 0,1 -7,0 Z"/>
+ <path android:fillColor="#00000000" android:strokeColor="#CF2831" android:strokeWidth="2.6" android:strokeLineCap="round" android:pathData="M29,52 a8,8 0 0,0 16,0 M37,60 L37,63.5 M32.5,63.5 L41.5,63.5"/>
 </vector>

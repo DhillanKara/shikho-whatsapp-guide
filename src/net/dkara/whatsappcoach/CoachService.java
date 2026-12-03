@@ -36,6 +36,7 @@ public class CoachService extends AccessibilityService {
  private String lastWaveDebug="";
  private LinearLayout toolbar;
  private final Rect composerDock=new Rect();
+ private AccessibilityNodeInfo attachButton,cameraButton;
  private long idleComposerSince=0;
  private Button retryButton;
  private boolean retryRequested=false,hadDraft=false;
@@ -188,6 +189,7 @@ public class CoachService extends AccessibilityService {
   // Never infer ownership from the message history while the composer is changing.
   boolean idleComposer=entry!=null&&entry.isEnabled()&&((mic!=null&&mic.isEnabled())||send!=null);
   if(!idleComposer){idleComposerSince=0;clearComposerDock();hideInstruction();return;}
+  attachButton=find(nodes,"input_attach_button");cameraButton=find(nodes,"camera_btn");
   updateComposerDock(inputBounds,mic,send);
   if(idleComposerSince==0)idleComposerSince=now;
   if(now-idleComposerSince<650){hideInstruction();return;}
@@ -268,6 +270,11 @@ public class CoachService extends AccessibilityService {
   composerDock.setEmpty();if(input==null)return;
   composerDock.set(bounds(input));
   if(mic!=null)composerDock.right=bounds(mic).left-dp(6);
+  // Keep the paperclip and camera visible: the caption only uses the typing area.
+  for(AccessibilityNodeInfo button:new AccessibilityNodeInfo[]{attachButton,cameraButton}){
+   if(button==null)continue;Rect r=bounds(button);
+   if(valid(r)&&r.left>composerDock.left)composerDock.right=Math.min(composerDock.right,r.left-dp(4));
+  }
   if(!valid(composerDock))composerDock.setEmpty();
  }
  private void clearComposerDock(){composerDock.setEmpty();}
